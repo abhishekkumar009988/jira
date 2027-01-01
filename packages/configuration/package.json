@@ -1,0 +1,6 @@
+{
+  "name": "@projectos/configuration",
+  "version": "0.2.0",
+  "private": true,
+  "files": ["tsconfig.base.json"]
+}

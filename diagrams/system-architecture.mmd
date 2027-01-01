@@ -1,0 +1,13 @@
+flowchart LR
+    Browser["Web App (React 18 + TS + Vite)<br/>:4173 / :5173"]
+    API["Go API Modular Monolith<br/>Chi + pgx/v5 + WS Hub (:8090)"]
+    Worker["Go Outbox Worker<br/>FOR UPDATE SKIP LOCKED"]
+    PG[("PostgreSQL 17.12<br/>35 Core Tables + FTS + pg_trgm<br/>:5433 (local) / :5432 (Docker)")]
+    Redis[("Redis 7 Cache<br/>(Optional; Graceful Fallback)<br/>:6379")]
+    AI["Python FastAPI AI Service<br/>AI_PROVIDER=disabled + PII Redaction<br/>:8091"]
+
+    Browser -- "REST /api/v1/* + WS /api/v1/realtime" --> API
+    API -- "Parameterized SQL + Outbox TX" --> PG
+    API -. "30s TTL Dashboard Cache" .-> Redis
+    API -. "Future Phase 9 Contract" .-> AI
+    Worker -- "Polls outbox_events + processed_events" --> PG

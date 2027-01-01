@@ -1,0 +1,57 @@
+{
+  "phase": 4,
+  "snapshot": "v2-native-db-verified",
+  "evaluated_at": "2027-01-01T20:40:00+05:30",
+  "phase_4_started": true,
+  "phase_4_database_verified": true,
+  "phase_4_progress_verified": true,
+  "phase_4_realtime_verified": true,
+  "phase_4_docker_verified": false,
+  "phase_4_regression_verified": false,
+  "phase_4_verified": false,
+  "phase_5_allowed": false,
+  "phase_5_started": false,
+  "live_pg17_verification": {
+    "database": "projectos_phase4_verify (127.0.0.1:5433, isolated from 5432)",
+    "migrations_applied": 20,
+    "tables_total": 84,
+    "force_rls_tables": 57,
+    "permissions_total": 47,
+    "system_roles": 21,
+    "system_role_grants": 336,
+    "system_templates": 12,
+    "seed_idempotency": "PASS (0 extra rows on 2nd run)",
+    "rollback_000020": "PASS (DELETE 30, DELETE 8, clean drops/alters)",
+    "reapply_000020": "PASS (identical counts: tables=84, force_rls=57, permissions=47, system_templates=12)",
+    "schema_bugs_found_and_fixed": [
+      "Reused existing Phase 2 saved_views table via ALTER TABLE ADD COLUMN IF NOT EXISTS instead of duplicate CREATE TABLE",
+      "Fixed permissions INSERT column name from category to module"
+    ]
+  },
+  "go_test_counts_machine_readable": {
+    "unit_packages": 7,
+    "unit_passed": 19,
+    "unit_failed": 0,
+    "unit_skipped": 0,
+    "pg_integration_packages": 2,
+    "pg_integration_passed": 2,
+    "pg_integration_failed": 0,
+    "pg_integration_skipped": 0,
+    "total_executed": 21,
+    "total_passed": 21,
+    "previous_report_note": "Earlier report wrote 18; exact go test -json output confirms 19 unit tests (+2 live PG integration tests = 21 total)."
+  },
+  "frontend_checks": {
+    "pnpm_build_modules": 2307,
+    "ts_errors": 0,
+    "vitest_passed": 11,
+    "wcag_contrast_passed": 29,
+    "python_ai_pytest_passed": 6
+  },
+  "pending_for_final_verified_zip": [
+    "Playwright runtime E2E across all 14 Phase 4 routes + 20-step Star Investigator workflow",
+    "Full bulk operations expansion (assign, status, labels, sprint, milestone, due date, move, archive, restore, export)",
+    "Remaining deep UI polish (6-step project wizard, swimlanes, burndown/burnup/velocity charts, TipTap rich text)",
+    "Docker Desktop rebuild, Linux go test -race on Phase 4, and 000019->000020 upgrade verification when Docker engine is up"
+  ]
+}

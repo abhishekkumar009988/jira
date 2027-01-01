@@ -1,0 +1,28 @@
+{
+  "name": "projectos",
+  "private": true,
+  "version": "0.2.0",
+  "packageManager": "pnpm@10.0.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @projectos/web dev",
+    "build": "pnpm --filter @projectos/design-tokens build && pnpm --filter @projectos/shared-types build && pnpm --filter @projectos/api-client build && pnpm --filter @projectos/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm --filter @projectos/web lint",
+    "test": "pnpm --filter @projectos/web test && pnpm --filter @projectos/api-client test",
+    "test:e2e": "playwright test --config=tests/e2e/playwright.config.ts",
+    "contrast:check": "node packages/design-tokens/scripts/check-contrast.mjs",
+    "api:dev": "cd apps/api && go run ./cmd/server",
+    "worker:dev": "cd apps/api && go run ./cmd/worker",
+    "db:migrate": "cd apps/api && go run ./cmd/migrate up",
+    "db:seed": "cd apps/api && go run ./cmd/migrate seed",
+    "ai:dev": "cd services/ai && uv run uvicorn app.main:app --reload --port 8091"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.8.2"
+  }
+}

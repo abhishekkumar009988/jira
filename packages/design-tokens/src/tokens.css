@@ -1,0 +1,227 @@
+/* ============================================================================
+ * ProjectOS Design Tokens — Single Source of Truth
+ * Supports Light, Dark, and System themes + Reduced Motion + Multilingual fonts
+ * Contrast verified by scripts/check-contrast.mjs (WCAG 2.2 AA)
+ * ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* --- Surfaces & Backgrounds --- */
+  --bg-app: #f7f8fa;
+  --bg-surface: #ffffff;
+  --bg-surface-secondary: #f2f4f7;
+  --bg-surface-elevated: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #f2f4f7;
+  --bg-active: #e4e7ec;
+
+  /* --- Sidebar (High contrast dark chrome) --- */
+  --sidebar-bg: #101828;
+  --sidebar-surface: #1d2939;
+  --sidebar-border: #1d2939;
+  --sidebar-fg: #e4e7ec;
+  --sidebar-fg-muted: #98a2b3;
+  --sidebar-fg-active: #ffffff;
+  --sidebar-item-active-bg: #2445b4;
+  --sidebar-item-hover-bg: #1d2939;
+
+  /* --- Text / Foregrounds --- */
+  --fg-primary: #101828;
+  --fg-secondary: #475467;
+  --fg-muted: #5d6678; /* Adjusted slightly darker than #667085 for >= 5.0:1 on #F2F4F7 */
+  --fg-inverse: #ffffff;
+  --fg-on-primary: #ffffff;
+
+  /* --- Brand / Primary --- */
+  --color-primary: #3157d5;
+  --color-primary-hover: #2445b4;
+  --color-primary-soft: #eaf0ff;
+  --color-primary-soft-fg: #1d3fa8;
+
+  /* --- Borders & Rings --- */
+  --border-default: #e4e7ec;
+  --border-strong: #d0d5dd;
+  --border-input: #cbd5e1;
+  --focus-ring-color: #3157d5;
+
+  /* --- Semantic Status Colors --- */
+  --color-success: #15803d;
+  --color-success-soft: #ecfdf3;
+  --color-success-fg: #14532d;
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-warning-fg: #78350f;
+  --color-critical: #b42318;
+  --color-critical-soft: #fef3f2;
+  --color-critical-fg: #912018;
+  --color-info: #175cd3;
+  --color-info-soft: #eff8ff;
+  --color-info-fg: #1849a9;
+
+  /* --- Charts --- */
+  --chart-1: #3157d5;
+  --chart-2: #15803d;
+  --chart-3: #b45309;
+  --chart-4: #6941c6;
+  --chart-5: #0e7490;
+  --chart-6: #b42318;
+  --chart-grid: #e4e7ec;
+  --chart-axis: #5d6678;
+
+  /* --- Elevation --- */
+  --shadow-sm: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(16, 24, 40, 0.12), 0 4px 8px -2px rgba(16, 24, 40, 0.06);
+  --backdrop-bg: rgba(16, 24, 40, 0.45);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* --- Surfaces & Backgrounds --- */
+  --bg-app: #0b1220;
+  --bg-surface: #111b2e;
+  --bg-surface-secondary: #19263b;
+  --bg-surface-elevated: #19263b;
+  --bg-input: #0e1626;
+  --bg-hover: #1d2c44;
+  --bg-active: #253652;
+
+  /* --- Sidebar --- */
+  --sidebar-bg: #080f1c;
+  --sidebar-surface: #111b2e;
+  --sidebar-border: #1e2a40;
+  --sidebar-fg: #cdd5df;
+  --sidebar-fg-muted: #98a2b3;
+  --sidebar-fg-active: #ffffff;
+  --sidebar-item-active-bg: #26489c;
+  --sidebar-item-hover-bg: #141f35;
+
+  /* --- Text / Foregrounds --- */
+  --fg-primary: #f2f4f7;
+  --fg-secondary: #cdd5df;
+  --fg-muted: #98a2b3;
+  --fg-inverse: #0b1220;
+  --fg-on-primary: #080f1c;
+
+  /* --- Brand / Primary --- */
+  --color-primary: #769bff;
+  --color-primary-hover: #91b0ff;
+  --color-primary-soft: rgba(118, 155, 255, 0.16);
+  --color-primary-soft-fg: #a9c1ff;
+
+  /* --- Borders & Rings --- */
+  --border-default: #29374d;
+  --border-strong: #394b66;
+  --border-input: #34445e;
+  --focus-ring-color: #769bff;
+
+  /* --- Semantic Status Colors --- */
+  --color-success: #4ade80;
+  --color-success-soft: rgba(74, 222, 128, 0.14);
+  --color-success-fg: #86efac;
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgba(251, 191, 36, 0.14);
+  --color-warning-fg: #fde68a;
+  --color-critical: #fb7185;
+  --color-critical-soft: rgba(251, 113, 133, 0.14);
+  --color-critical-fg: #fda4af;
+  --color-info: #60a5fa;
+  --color-info-soft: rgba(96, 165, 250, 0.14);
+  --color-info-fg: #93c5fd;
+
+  /* --- Charts --- */
+  --chart-1: #769bff;
+  --chart-2: #4ade80;
+  --chart-3: #fbbf24;
+  --chart-4: #c084fc;
+  --chart-5: #22d3ee;
+  --chart-6: #fb7185;
+  --chart-grid: #29374d;
+  --chart-axis: #98a2b3;
+
+  /* --- Elevation --- */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.6);
+  --backdrop-bg: rgba(3, 7, 18, 0.7);
+}
+
+/* --- Typography, Spacing, Radii, Layout (Theme-independent) --- */
+:root {
+  --font-sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Gurmukhi', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 8-point spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* Border radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-modal: 16px;
+
+  /* Shell dimensions */
+  --sidebar-width: 248px;
+  --sidebar-width-collapsed: 72px;
+  --topbar-height: 64px;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Typography scale */
+  --text-display: 40px;
+  --leading-display: 48px;
+  --text-page-title: 30px;
+  --leading-page-title: 38px;
+  --text-section: 24px;
+  --leading-section: 32px;
+  --text-subhead: 20px;
+  --leading-subhead: 28px;
+  --text-card: 16px;
+  --leading-card: 24px;
+  --text-body-lg: 16px;
+  --leading-body-lg: 24px;
+  --text-body: 14px;
+  --leading-body: 22px;
+  --text-table: 14px;
+  --leading-table: 20px;
+  --text-label: 13px;
+  --leading-label: 20px;
+  --text-support: 12px;
+  --leading-support: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-reduced-motion="reduce"] *,
+[data-reduced-motion="reduce"] *::before,
+[data-reduced-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

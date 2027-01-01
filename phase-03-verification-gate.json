@@ -1,0 +1,90 @@
+{
+  "phase": 3,
+  "release_candidate": "RC3",
+  "evaluated_at": "2027-01-01T19:21:00+05:30",
+  "phase_3_core_verified": true,
+  "phase_3_admin_ui_verified": true,
+  "phase_3_employee_management_verified": true,
+  "phase_3_task_reassignment_verified": true,
+  "phase_3_field_permissions_verified": true,
+  "phase_3_project_roles_verified": true,
+  "phase_3_docker_verified": true,
+  "phase_3_database_verified": true,
+  "phase_3_security_verified": true,
+  "phase_3_realtime_verified": true,
+  "phase_3_worker_fanout_verified": true,
+  "phase_3_multi_instance_verified": true,
+  "phase_3_reconnect_recovery_verified": true,
+  "phase_3_realtime_tenant_isolation_verified": true,
+  "phase_3_full_regression_verified": true,
+  "phase_3_regression_verified": true,
+  "phase_3_archive_verified": true,
+  "phase_3_rc3_archive_verified": true,
+  "phase_3_external_integrations_verified": false,
+  "phase_3_production_ready": false,
+  "phase_4_allowed": false,
+  "phase_4_started": false,
+  "realtime_architecture": {
+    "channel": "projectos:v1:realtime:events",
+    "transport": "PostgreSQL transactional outbox -> cmd/server or cmd/worker -> Redis Pub/Sub -> all subscribed API hubs -> authorized WebSocket clients",
+    "deduplication": "bounded ring-buffer event ID dedup + entityVersion out-of-order guard in Hub and client-side ID dedup in RealtimeProvider",
+    "outage_recovery": "outbox retains pending rows with exponential backoff on publish error; Redis subscriber auto-reconnects with backoff; client reconciles queries from PostgreSQL on WS reconnect",
+    "stress_test_30x": {
+      "reps": 30,
+      "ok": 30,
+      "misses": 0,
+      "duplicates": 0,
+      "min_ms": 150,
+      "median_ms": 315,
+      "avg_ms": 435,
+      "p95_ms": 1290,
+      "max_ms": 1512,
+      "api_published": 29,
+      "worker_published": 1,
+      "api_received": 30,
+      "failed_publish": 0
+    }
+  },
+  "playwright_regression": {
+    "baseline_39_slot_run": {
+      "total_discovered": 39,
+      "passed_initial": 36,
+      "skipped": 2,
+      "timed_out_initial": 1,
+      "timed_out_test": "mobile smoke.spec.ts:71 (45s CPU contention timeout; passed on targeted re-run in 12.2s)",
+      "http_429_failures": 0,
+      "realtime_ws_sync_ms": 759
+    },
+    "targeted_rerun": {
+      "spec": "mobile smoke.spec.ts",
+      "passed": 3,
+      "failed": 0
+    },
+    "realtime_30x_spec": {
+      "passed": 1,
+      "reps": 30,
+      "failed": 0
+    }
+  },
+  "counts": {
+    "migrations_up": 19,
+    "migrations_down": 19,
+    "tables_total": 67,
+    "force_rls_tables": 41,
+    "rbac_role_templates": 21,
+    "permissions": 39,
+    "role_permission_grants": 306,
+    "email_templates": 20,
+    "vitest_passed": 11,
+    "pytest_passed": 6,
+    "go_race_packages_passed": 9,
+    "go_data_races": 0,
+    "realtime_go_tests_passed": 3
+  },
+  "external_dependencies_pending": [
+    "EXTERNAL_CREDENTIAL_REQUIRED: Google, Microsoft, GitHub OAuth live credentials",
+    "EXTERNAL_CREDENTIAL_REQUIRED: External SMTP credentials (LocalCaptureSender verified & blocked in production with 403)",
+    "IMPLEMENTED_NOT_VERIFIED: Physical FIDO2/Touch ID/Windows Hello device (CDP virtual CTAP2 passed)",
+    "NOT_RUN: Remote GitHub Actions CI execution"
+  ]
+}

@@ -1,0 +1,77 @@
+export const lightColors = {
+  bgApp: '#F7F8FA',
+  bgSurface: '#FFFFFF',
+  bgSurfaceSecondary: '#F2F4F7',
+  sidebarBg: '#101828',
+  sidebarFg: '#E4E7EC',
+  sidebarFgMuted: '#98A2B3',
+  sidebarItemActiveBg: '#2445B4',
+  primary: '#3157D5',
+  primaryHover: '#2445B4',
+  primarySoft: '#EAF0FF',
+  primarySoftFg: '#1D3FA8',
+  fgPrimary: '#101828',
+  fgSecondary: '#475467',
+  fgMuted: '#5D6678',
+  borderDefault: '#E4E7EC',
+  borderStrong: '#D0D5DD',
+  success: '#15803D',
+  warning: '#B45309',
+  critical: '#B42318',
+  info: '#175CD3',
+} as const;
+
+export const darkColors = {
+  bgApp: '#0B1220',
+  bgSurface: '#111B2E',
+  bgSurfaceSecondary: '#19263B',
+  sidebarBg: '#080F1C',
+  sidebarFg: '#CDD5DF',
+  sidebarFgMuted: '#98A2B3',
+  sidebarItemActiveBg: '#26489C',
+  primary: '#769BFF',
+  primaryHover: '#91B0FF',
+  primarySoftFg: '#A9C1FF',
+  fgPrimary: '#F2F4F7',
+  fgSecondary: '#CDD5DF',
+  fgMuted: '#98A2B3',
+  borderDefault: '#29374D',
+  success: '#4ADE80',
+  warning: '#FBBF24',
+  critical: '#FB7185',
+  info: '#60A5FA',
+} as const;
+
+export const spacing = {
+  1: '4px',
+  2: '8px',
+  3: '12px',
+  4: '16px',
+  6: '24px',
+  8: '32px',
+  10: '40px',
+  12: '48px',
+  16: '64px',
+  20: '80px',
+  24: '96px',
+} as const;
+
+export const radii = {
+  sm: '6px',
+  md: '8px',
+  lg: '12px',
+  modal: '16px',
+} as const;
+
+export const typography = {
+  display: { size: '40px', lineHeight: '48px' },
+  pageTitle: { size: '30px', lineHeight: '38px' },
+  section: { size: '24px', lineHeight: '32px' },
+  subhead: { size: '20px', lineHeight: '28px' },
+  card: { size: '16px', lineHeight: '24px' },
+  bodyLarge: { size: '16px', lineHeight: '24px' },
+  body: { size: '14px', lineHeight: '22px' },
+  table: { size: '14px', lineHeight: '20px' },
+  label: { size: '13px', lineHeight: '20px' },
+  supporting: { size: '12px', lineHeight: '18px' },
+} as const;

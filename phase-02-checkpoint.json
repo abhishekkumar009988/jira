@@ -1,0 +1,34 @@
+{
+  "phase": 2,
+  "mode": "option_a_strict_verification",
+  "version": "0.2.1",
+  "status": "complete_and_verified",
+  "phase_2_verified": true,
+  "phase_3_allowed": true,
+  "phase_3_started": true,
+  "docker_verified": {
+    "wsl_version": "3.0.5",
+    "docker_version": "29.10.2",
+    "compose_version": "v5.8.1",
+    "redis_container_version": "7.4.12",
+    "containers_verified": 6,
+    "nginx_ws_status": "101 Switching Protocols",
+    "restart_persistence": "PASS (DKRVER persisted across postgres+api restart)",
+    "outbox_processed": 1,
+    "backup_restore": "projects=6 items=12"
+  },
+  "windows_garnet_verified": {
+    "version": "Microsoft Garnet 2.2.8",
+    "checks_passed": 13
+  },
+  "fixes_applied_in_docker_gate": [
+    "infrastructure/docker/nginx.conf: /health/ proxy + Docker DNS resolver 127.0.0.11",
+    "infrastructure/docker/web.Dockerfile: COPY pnpm-lock.yaml + --frozen-lockfile",
+    "docker-compose.yml: restart: unless-stopped on all 6 services",
+    "apps/api/cmd/server/main.go: bounded 15x1s PG connect retry loop on startup"
+  ],
+  "unverified_remote": [
+    "Remote GitHub Actions CI run (no .git repo or remote configured)"
+  ],
+  "last_updated": "2027-01-01T14:00:00+05:30"
+}

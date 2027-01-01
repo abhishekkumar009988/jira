@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Build outputs
+dist/
+build/
+coverage/
+apps/api/bin/
+*.exe
+*.test
+*.out
+test-results/
+playwright-report/
+blob-report/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.crt
+*.p12
+
+# Local DB / Docker volumes / logs
+*.log
+*.tmp
+tmp/
+.postgres-data/
+.redis-data/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Packaged release archives
+*.zip

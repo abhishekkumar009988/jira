@@ -1,0 +1,21 @@
+flowchart TD
+    Browser["React SPA (35 Phase 3 Auth/Org/Security Pages)"]
+    Cookie["HttpOnly; SameSite=Lax; Secure(prod) Session Cookie + X-CSRF-Token"]
+    API["Go API (Chi Router :8090)"]
+    AuthMW["Authenticate Middleware (DB Session + CSRF + Expiry + RBAC Hydration)"]
+    AuthSvc["Auth Service (Argon2id, Email Verify, Reset, TOTP MFA, WebAuthn, OAuth2/PKCE)"]
+    OrgSvc["Org & RBAC Service (21 Role Templates, Anti-Escalation, Invites, Bulk CSV, Offboard)"]
+    Mailer["Email Interface (LocalCaptureSender / SMTPSender — 20 Templates)"]
+    Cache["Redis 7 / Garnet 2.2.8 Cache (Permission & Dashboard Invalidation)"]
+    WS["Authorization-Aware WebSocket Hub (Role Filter + Session/User Revoke)"]
+    PG[("PostgreSQL 17 (67 Tables, 28 FORCE RLS Tables, projectos_app Role)")]
+    Audit[("Append-Only audit_logs & authentication_events Triggers")]
+
+    Browser -->|"HTTPS/Fetch credentials: include"| Cookie --> API
+    API --> AuthMW
+    AuthMW --> AuthSvc & OrgSvc
+    AuthSvc --> Mailer --> PG
+    AuthSvc & OrgSvc --> Cache
+    AuthSvc & OrgSvc --> WS
+    AuthSvc & OrgSvc -->|"SET LOCAL ROLE projectos_app; SET LOCAL app.current_org_id"| PG
+    AuthSvc & OrgSvc --> Audit

@@ -1,0 +1,119 @@
+# ProjectOS Local Development Stack (Docker Compose)
+# NOTE: On Windows hosts without WSL2, use local PostgreSQL 17 + Go + pnpm + uv directly (see docs/phase-02/15-DOCKER-AND-LOCAL-SETUP.md).
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: projectos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: projectos_dev
+      POSTGRES_USER: projectos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-projectos_local_dev_only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - projectos_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U projectos -d projectos_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: projectos-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - projectos_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ai-service:
+    build:
+      context: ./services/ai
+    container_name: projectos-ai
+    restart: unless-stopped
+    environment:
+      APP_ENV: development
+      AI_PROVIDER: disabled
+      AI_LOCAL_ONLY_POLICY: "true"
+      ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8091:8091"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8091/health/ready')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+    container_name: projectos-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      API_PORT: "8090"
+      DATABASE_URL: postgres://projectos:${POSTGRES_PASSWORD:-projectos_local_dev_only}@postgres:5432/projectos_dev?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      AI_SERVICE_URL: http://ai-service:8091
+      AI_PROVIDER: disabled
+      MIGRATIONS_DIR: /app/database/migrations
+    ports:
+      - "8090:8090"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+    container_name: projectos-worker
+    restart: unless-stopped
+    command: ["/app/worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgres://projectos:${POSTGRES_PASSWORD:-projectos_local_dev_only}@postgres:5432/projectos_dev?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+    container_name: projectos-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  projectos_pgdata:
+  projectos_redisdata:

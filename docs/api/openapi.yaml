@@ -1,0 +1,196 @@
+openapi: 3.1.0
+info:
+  title: ProjectOS API (Phase 2 Foundation)
+  version: 0.2.0
+  description: |
+    Versioned REST API for ProjectOS Phase 2.
+    Development identity headers (`X-Dev-Org-Id`, `X-Dev-User-Id`) are honored ONLY when
+    `APP_ENV=development` or `APP_ENV=testing` and fail closed with 401 in staging/production.
+servers:
+  - url: http://localhost:8090
+    description: Local development Go server
+paths:
+  /health/live:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Process is alive
+  /health/ready:
+    get:
+      summary: Readiness probe (checks PostgreSQL, Redis, AI policy)
+      responses:
+        "200":
+          description: Ready or degraded (Redis optional)
+        "503":
+          description: PostgreSQL unavailable
+  /metrics:
+    get:
+      summary: Prometheus text metrics endpoint
+      responses:
+        "200":
+          description: Metrics exposition text
+  /api/v1/me:
+    get:
+      summary: Current workspace actor, organization, role, and capabilities
+      responses:
+        "200": { description: Envelope with CurrentUserContext }
+  /api/v1/organizations:
+    get:
+      summary: List organizations accessible to caller
+      responses:
+        "200": { description: Envelope with Organization[] }
+  /api/v1/organizations/{organizationId}:
+    get:
+      summary: Get tenant organization (403 on cross-org access)
+      parameters:
+        - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Organization }
+        "403": { description: Cross-tenant denied }
+  /api/v1/organizations/{organizationId}/members:
+    get:
+      summary: List members of active organization
+      parameters:
+        - { name: organizationId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: OrganizationMember[] }
+  /api/v1/metadata/work-types:
+    get:
+      summary: List available work item types
+      responses: { "200": { description: WorkType[] } }
+  /api/v1/metadata/statuses:
+    get:
+      summary: List workflow statuses for the active organization
+      parameters:
+        - { name: workflowId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses: { "200": { description: WorkflowStatus[] } }
+  /api/v1/projects:
+    get:
+      summary: List projects (paginated, filterable)
+      responses:
+        "200": { description: Project[] }
+    post:
+      summary: Create project with concurrency-safe counter initialization
+      responses:
+        "201": { description: Created Project }
+        "409": { description: Duplicate project key }
+        "422": { description: Field validation error }
+  /api/v1/projects/{id}:
+    get:
+      summary: Get project by UUID or key
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Project }, "404": { description: Not found } }
+    patch:
+      summary: Update project with optimistic version lock
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Updated Project }, "409": { description: Version conflict } }
+  /api/v1/projects/{id}/archive:
+    post:
+      summary: Archive project (version-checked)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Archived Project }, "409": { description: Version conflict } }
+  /api/v1/projects/{id}/restore:
+    post:
+      summary: Restore an archived project (version-checked)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Restored Project }, "409": { description: Version conflict } }
+  /api/v1/admin/outbox/status:
+    get:
+      summary: Transactional outbox and deduplicated worker metrics
+      responses: { "200": { description: OutboxStatus } }
+  /api/v1/work-items:
+    get:
+      summary: List work items (FTS search, project, status, priority, blocked filters)
+      responses: { "200": { description: WorkItem[] } }
+    post:
+      summary: Create work item (allocates unique sequential key via project_counters)
+      responses: { "201": { description: Created WorkItem } }
+  /api/v1/work-items/{id}:
+    get:
+      summary: Get work item by UUID or key (e.g., STAR-501)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: WorkItem }, "404": { description: Not found } }
+    patch:
+      summary: Update work item (version-checked, records revision & outbox event)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Updated WorkItem }, "409": { description: VERSION_CONFLICT } }
+  /api/v1/work-items/{id}/history:
+    get:
+      summary: List status changes and revision history
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: HistoryEntry[] } }
+  /api/v1/work-items/{id}/transitions:
+    get:
+      summary: List allowed workflow transitions from current status
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: WorkflowTransition[] } }
+    post:
+      summary: Transition work item status (DB-validated)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Updated WorkItem }, "409": { description: VERSION_CONFLICT }, "422": { description: Disallowed transition } }
+  /api/v1/work-items/{id}/comments:
+    get:
+      summary: List comments
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Comment[] } }
+    post:
+      summary: Add comment
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "201": { description: Created Comment } }
+  /api/v1/boards:
+    get:
+      summary: List Kanban/Scrum boards with column metadata
+      responses: { "200": { description: Board[] } }
+  /api/v1/boards/{id}:
+    get:
+      summary: Get board by UUID
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Board } }
+  /api/v1/boards/{id}/items:
+    get:
+      summary: List work items ordered by board position
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: WorkItem[] } }
+  /api/v1/boards/{id}/item-position:
+    patch:
+      summary: Move card across columns with workflow & version validation
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Updated WorkItem }, "409": { description: VERSION_CONFLICT } }
+  /api/v1/dashboard/summary:
+    get:
+      summary: Portfolio KPI summary (Redis cached 30s with DB fallback)
+      responses: { "200": { description: DashboardSummary } }
+  /api/v1/dashboard/activity:
+    get:
+      summary: Recent workspace activity stream
+      responses: { "200": { description: ActivityEntry[] } }
+  /api/v1/dashboard/project-progress:
+    get:
+      summary: Planned vs actual verified progress rows
+      responses: { "200": { description: ProjectProgressRow[] } }
+  /api/v1/search:
+    get:
+      summary: Tenant-scoped global search across projects, work items (FTS), users, labels
+      parameters: [{ name: q, in: query, required: true, schema: { type: string } }]
+      responses: { "200": { description: SearchResult } }
+  /api/v1/notifications:
+    get:
+      summary: List caller notifications
+      responses: { "200": { description: NotificationItem[] } }
+  /api/v1/notifications/{id}/read:
+    patch:
+      summary: Mark notification read
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: NotificationItem } }
+  /api/v1/preferences:
+    get:
+      summary: Get user UI preferences
+      responses: { "200": { description: UserPreferences } }
+    patch:
+      summary: Persist user UI preferences
+      responses: { "200": { description: UserPreferences } }
+  /api/v1/realtime:
+    get:
+      summary: Tenant-scoped WebSocket upgrade endpoint
+      responses: { "101": { description: Switching Protocols } }
