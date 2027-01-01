@@ -1,6 +1,19 @@
 import { p3Fetch } from './phase3Api';
 
-export const phase4Api = {
+export type CustomFieldValue = {
+  fieldKey: string;
+  fieldType: 'string' | 'number' | 'boolean' | 'json';
+  value: string | number | boolean | any;
+};
+
+export interface WorkItemCustomFields {
+  [fieldKey: string]: CustomFieldValue;
+}
+
+// Work Item Custom Field Values
+listWorkItemCustomFields: (workItemId: string) => p3Fetch<CustomFieldValue[]>,
+upsertWorkItemCustomField: (workItemId: string, body: { fieldKey: string; fieldType: string; stringValue?: number; numberValue?: boolean; booleanValue?: string; jsonValue?: any }) => p3Fetch<any>,
+removeWorkItemCustomField: (workItemId: string, fieldKey: string) => p3Fetch<any>,
   // Templates
   templates: () => p3Fetch<any[]>('/project-templates'),
   createTemplate: (body: { name: string; key?: string; description?: string; category?: string; method?: string }) =>
@@ -169,4 +182,10 @@ export const phase4Api = {
 
   // Watchers list (project-level)
   watcherList: () => p3Fetch<any[]>('/users'),
+
+  // Work Item Custom Field Values
+  listWorkItemCustomFields: (workItemId: string) => p3Fetch<CustomFieldValue[]>(`/work-items/${workItemId}/custom-fields`),
+  upsertWorkItemCustomField: (workItemId: string, body: { fieldKey: string; fieldType: string; stringValue?: number; numberValue?: boolean; booleanValue?: string; jsonValue?: any }) =>
+    p3Fetch<any>(`/work-items/${workItemId}/custom-fields`, { method: 'PATCH', body: JSON.stringify(body)}),
+  removeWorkItemCustomField: (workItemId: string, fieldKey: string) => p3Fetch<any>(`/work-items/${workItemId}/custom-fields/${fieldKey}`, { method: 'DELETE'}),
 };

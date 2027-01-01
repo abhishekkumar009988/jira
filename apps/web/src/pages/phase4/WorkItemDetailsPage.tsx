@@ -438,8 +438,27 @@ export function WorkItemDetailsPage({ routeParams }: { routeParams: { id: string
                   <Select.Item key={l} value={l}>
                     {l}
                   </Select.Item>
-                ))}
+                ))
               </Select>
+            </div>
+
+            {/* Custom Fields */}
+            <div>
+              <h2 className="text-sm font-medium text-fg-muted uppercase tracking-wider">Custom Fields</h2>
+              <Divider />
+              {Object.entries(form.customFields || {}).length > 0 && (
+                <Card className="p-4 mt-4">
+                  <h3 className="text-sm font-medium text-fg mb-3">Custom Fields</h3>
+                  <div className="space-y-2">
+                    {Object.entries(form.customFields || {}).map(([fieldKey, fieldValue]) => (
+                      <div key={fieldKey} className="flex items-center gap-2 p-2 border rounded bg-surface">
+                        <span className="text-sm font-medium text-fg capitalize capitalize">{fieldKey}</span>
+                        <span className="text-xs text-fg-muted capitalize capitalize ml-2">{typeof fieldValue === 'string' ? fieldValue : JSON.stringify(fieldValue)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              )}
             </div>
 
             {/* Checklists */}

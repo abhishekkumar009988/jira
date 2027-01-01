@@ -73,6 +73,11 @@ func (s *Service) RegisterRoutes(r chi.Router) {
 	r.Get("/custom-fields", s.listCustomFields)
 	r.Post("/custom-fields", s.createCustomField)
 
+	// 4.25 Work Item Custom Field Values
+	r.Get("/work-items/{id}/custom-fields", s.listWorkItemCustomFields)
+	r.Patch("/work-items/{id}/custom-fields", s.upsertWorkItemCustomField)
+	r.Delete("/work-items/{id}/custom-fields", s.deleteWorkItemCustomField)
+
 	// 4.09 Dependencies
 	r.Get("/work-items/{id}/links", s.listLinks)
 	r.Post("/work-items/{id}/links", s.createLink)
@@ -708,6 +713,102 @@ func (s *Service) createCustomField(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ok(w, r, http.StatusCreated, map[string]any{"id": id, "fieldKey": in.FieldKey, "name": in.Name})
+}
+
+// --- 4.25 Work Item Custom Field Values ---
+func (s *Service) listWorkItemCustomFields(w http.ResponseWriter, r *http.Request) {
+	actor, pass := actorOf(w, r)
+	if !pass {
+		return
+	}
+	id := chi.URLParam(r, "workItemId")
+	rows, err := s.pool.Query(r.Context(), `
+		SELECT cfv.id, cf.field_key, cf.name, cf.field_type, cfv.string_value, cfv.number_value, cfv.boolean_value, cfv.json_value
+		FROM work_item_custom_fields cfv
+		JOIN custom_field_definitions cf ON cf.id=cfv.custom_field_id
+		WHERE cfv.organization_id=$1 AND cfv.work_item_id=$2
+		ORDER BY cf.display_order ASC, cf.name ASC
+	`, actor.OrgID, id)
+	if err != nil {
+		fail(w, r, apperr.Internal(err))
+		return
+	}
+	defer rows.Close()
+	out := []map[string]any{}
+	for rows.Next() {
+		var id, fkey, name, ftype, sval, nval, bval, jval string
+		if rows.Scan(&id, &fkey, &name, &ftype, &sval, &nval, &bval, &jval) == nil {
+			var val any
+			switch ftype {
+			case "string":
+				val = sval
+			case "number":
+				val = nval
+			case "boolean":
+				val = bval
+			case "json":
+				val = jval
+			default:
+				val = map[string]any{}
+			}
+			out = append(out, map[string]any{"id": id, "fieldKey": fkey, "name": name, "fieldType": ftype, "value": val})
+		}
+	}
+	ok(w, r, http.StatusOK, out)
+}
+
+func (s *Service) upsertWorkItemCustomField(w http.ResponseWriter, r *http.Request) {
+	actor, pass := actorOf(w, r)
+	if !pass {
+		return
+	}
+	id := chi.URLParam(r, "workItemId")
+	var in struct {
+		FieldKey   string `json:"fieldKey"`
+		FieldType  string `json:"fieldType"`
+		StringValue string `json:"stringValue,omitempty"`
+		NumberValue float64 `json:"numberValue,omitempty"`
+		BooleanValue bool    `json:"booleanValue,omitempty"`
+		JSONValue  string `json:"jsonValue,omitempty"`
+	}
+	if err := decodeBody(r, &in); err != nil {
+		fail(w, r, apperr.BadRequest("Invalid payload."))
+		return
+	}
+	// Find the custom field definition
+	var cfID string
+	err := s.pool.QueryRow(r.Context(), `SELECT id FROM custom_field_definitions WHERE field_key=$1 AND organization_id=$2`, in.FieldKey, actor.OrgID).Scan(&cfID)
+	if err != nil {
+		fail(w, r, apperr.BadRequest("Custom field not found."))
+		return
+	}
+	// Upsert the custom field value
+	tag, err := s.pool.Exec(r.Context(), `
+		INSERT INTO work_item_custom_fields (organization_id, work_item_id, custom_field_id, string_value, number_value, boolean_value, json_value)
+		VALUES ($1,$2,$3,$4,$5,$6,$7)
+		ON CONFLICT (organization_id, work_item_id, custom_field_id) DO UPDATE SET
+			string_value=EXCLUDED.string_value,
+			number_value=EXCLUDED.number_value,
+			boolean_value=EXCLUDED.boolean_value,
+			json_value=EXCLUDED.json_value,
+			updated_at=NOW()
+	`, actor.OrgID, id, cfID, in.StringValue, in.NumberValue, in.BooleanValue, in.JSONValue)
+	if err != nil {
+		fail(w, r, apperr.Internal(err))
+		return
+	}
+	ok(w, r, http.StatusOK, map[string]string{"status": "updated"})
+}
+
+func (s *Service) deleteWorkItemCustomField(w http.ResponseWriter, r *http.Request) {
+	actor, pass := actorOf(w, r)
+	if !pass {
+		return
+	}
+	id := chi.URLParam(r, "workItemId")
+	cfID := chi.URLParam(r, "fieldId")
+	_, _ = s.pool.Exec(r.Context(), `DELETE FROM work_item_custom_fields WHERE organization_id=$1 AND work_item_id=$2 AND custom_field_id=$3`, actor.OrgID, id, cfID)
+	ok(w, r, http.StatusOK, map[string]string{"status": "deleted"})
 }
 
 // --- 4.09 Dependencies ---
